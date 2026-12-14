@@ -1,0 +1,1 @@
+window.MMETA={"total":358,"groups":358,"subs":1363,"papers":98,"lessons":20,"points":59,"chunks":30,"chunkSize":12,"core":160,"ext":198,"build":"2026-12-15-a"};
