@@ -1,4 +1,8 @@
-const BUILD = 'm-2026-12-15-d';
+const BUILD = 'm-2026-12-15-e';
+/* 图片缓存独立成永久库：图片内容按文件名固定、极少变动，
+   不能跟着 BUILD 版本走——否则每次发版 activate 都会删掉整个库，
+   导致 349 张配图全部重新冷下载（国内冷连接 1.5-2s，图半天出不来）。*/
+const MEDIA = 'm-media-v1';
 /* 只预缓存"应用外壳"+ 21KB 索引。详情分片按需加载后再缓存，
    首屏不抢带宽，进练习也只等当前题所在片 */
 const CORE = [
@@ -13,7 +17,7 @@ self.addEventListener('install', e=>{
 });
 self.addEventListener('activate', e=>{
   e.waitUntil(caches.keys()
-    .then(ks=>Promise.all(ks.filter(k=>k!==BUILD).map(k=>caches.delete(k))))
+    .then(ks=>Promise.all(ks.filter(k=>k!==BUILD && k!==MEDIA).map(k=>caches.delete(k))))
     .then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch', e=>{
@@ -68,7 +72,7 @@ self.addEventListener('fetch', e=>{
     return fetch(req).then(r=>{
       if(r.ok && (u.pathname.endsWith('.webp')
         ||u.pathname.endsWith('.jpg')||u.pathname.endsWith('.png'))){
-        const cp=r.clone(); caches.open(BUILD).then(c=>c.put(req,cp));
+        const cp=r.clone(); caches.open(MEDIA).then(c=>c.put(req,cp));
       }
       return r;
     }).catch(()=>caches.match('index.html'));

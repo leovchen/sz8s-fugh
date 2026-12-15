@@ -536,7 +536,7 @@ function cardHTML(q, opt){
     if(hasText) h+='<div class="mtext">'+splitSrc(m.text)+'</div>';
     if(hasImg){
       h+='<div class="mimgs">'+m.imgs.map(function(u){
-        return '<img src="'+(window.imgUrl?window.imgUrl(u):u)+'" alt="材料'+(i+1)+'配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
+        return '<img src="'+(window.imgUrl?window.imgUrl(u):u)+'" alt="材料'+(i+1)+'配图 · '+srcLabel+'" decoding="async" data-zoom="1">';
       }).join('')+'</div>';
     }
     if(hasTbl){
@@ -566,7 +566,7 @@ function cardHTML(q, opt){
   var rest=(q.imgs||[]).filter(function(u){ return !used[u] && !used[u.replace(/^images\//,'')]; });
   if(rest.length){
     h+='<div class="qimgs">'+rest.map(function(u){
-      return '<img src="'+u+'" alt="题目配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
+      return '<img src="'+u+'" alt="题目配图 · '+srcLabel+'" decoding="async" data-zoom="1">';
     }).join('')+'</div>';
   }
 
