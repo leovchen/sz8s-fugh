@@ -39,9 +39,15 @@ var DATA_READY=false, _dataP=null;
    所以这里用 fetch + 间接 eval 并行拉取，代码里只有 window.MD_n=[...] 赋值，安全。 */
 function loadScript(src,tries){
   tries=tries||0;
-  var base=(tries===0 && window.cdnUrl)?window.cdnUrl(src):src;
-  var url=base+(tries?'?r='+tries:'');
-  return fetch(url,{cache:'force-cache'}).then(function(r){
+  /* 第一次走 CDN，超时（8s）或失败则同源重试：jsdelivr 在部分网络会一直挂起，
+     不设超时会把首屏卡死（图片已改同源，数据仍可走 CDN 加速）。 */
+  var useCdn=(tries===0 && window.cdnUrl && window.cdnUrl(src)!==src);
+  var url=useCdn?window.cdnUrl(src):src;
+  if(tries) url=src+(src.indexOf('?')<0?'?':'&')+'r='+tries;
+  var ctrl=window.AbortController?new AbortController():null;
+  var tm=ctrl?setTimeout(function(){ctrl.abort();}, useCdn?8000:15000):null;
+  var opt={cache:'force-cache'}; if(ctrl) opt.signal=ctrl.signal;
+  return fetch(url,opt).then(function(r){
     if(!r.ok) throw new Error(r.status+' '+src);
     return r.text();
   }).then(function(code){
@@ -51,6 +57,7 @@ function loadScript(src,tries){
     /* 用 new Function 在全局作用域执行，等价于 <script> */
     (new Function(code))();
   }).catch(function(e){
+    if(tm) clearTimeout(tm);
     if(tries<2) return loadScript(src,tries+1);
     throw e;
   });
